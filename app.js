@@ -900,7 +900,7 @@ S.auth = { tab: "signin", email: "", err: "", msg: "", busy: false };
 const APP_URL = location.origin + location.pathname;
 function renderAuth() {
   const a = S.auth, t = a.tab;
-  const head = { signin: ["Welcome back", "Sign in to see your money on any device."], signup: ["Create your free account", "Your budgets, goals and transactions, synced across your phone and computer."], reset: ["Reset your password", "We'll email you a link to choose a new password."], newpass: ["Choose a new password", "Use at least 8 characters."] }[t];
+  const head = { signin: ["Welcome back", "Sign in to see your money on any device."], signup: ["Create your free account", "Your budgets, goals and transactions, synced across your phone and computer."], reset: ["Reset your password", "We'll email you a link to choose a new password."], newpass: ["Choose a new password", "Use at least 10 characters, with letters and numbers."] }[t];
   const btn = { signin: "Sign in", signup: "Create account", reset: "Send reset link", newpass: "Save new password" }[t];
   return `<div class="wrap ob" style="max-width:460px">
     <a class="brand" href="./"><img src="logo.svg" alt="" width="30" height="30">My Money</a>
@@ -908,7 +908,7 @@ function renderAuth() {
     ${t === "signin" || t === "signup" ? `<div class="seg"><button class="${t === "signin" ? "on" : ""}" data-act="auth-tab" data-v="signin">Sign in</button><button class="${t === "signup" ? "on" : ""}" data-act="auth-tab" data-v="signup">Create account</button></div>` : ""}
     <form id="auth-form" class="card" style="display:flex;flex-direction:column;gap:12px" novalidate>
       ${t !== "newpass" ? `<label class="field"><span>Email</span><input id="au-email" class="inp" type="email" autocomplete="email" inputmode="email" value="${esc(a.email)}" ${a.email ? "" : "autofocus"} required></label>` : ""}
-      ${t !== "reset" ? `<label class="field"><span>${t === "newpass" ? "New password" : "Password"}</span><input id="au-pass" class="inp" type="password" autocomplete="${t === "signin" ? "current-password" : "new-password"}" minlength="8" ${a.email || t === "newpass" ? "autofocus" : ""} required></label>` : ""}
+      ${t !== "reset" ? `<label class="field"><span>${t === "newpass" ? "New password" : "Password"}</span><input id="au-pass" class="inp" type="password" autocomplete="${t === "signin" ? "current-password" : "new-password"}" minlength="10" ${a.email || t === "newpass" ? "autofocus" : ""} required></label>` : ""}
       ${a.err ? `<div class="msg err" role="alert">${esc(a.err)}</div>` : ""}${a.msg ? `<div class="msg ok" role="status">${esc(a.msg)}</div>` : ""}
       <button class="btn block" ${a.busy ? "disabled" : ""}>${a.busy ? "Please wait…" : btn}</button>
       ${t === "signin" ? `<button type="button" class="link" data-act="auth-tab" data-v="reset" style="align-self:center">Forgot password?</button>` : ""}
@@ -922,7 +922,7 @@ function authError(e) {
   if (/invalid_credentials|Invalid login/i.test(m)) return "Email or password is incorrect.";
   if (/email_not_confirmed|not confirmed/i.test(m)) return "Confirm your email first. Check your inbox for the link we sent.";
   if (/user_already_exists|already registered/i.test(m)) return "An account with this email already exists. Sign in instead.";
-  if (/weak_password|Password should/i.test(m)) return "Choose a stronger password: at least 8 characters.";
+  if (/weak_password|Password should/i.test(m)) return "Choose a stronger password: at least 10 characters, with letters and numbers.";
   if (/rate|over_email_send_rate_limit|too many/i.test(m)) return "Too many attempts. Wait a minute and try again.";
   if (/Failed to fetch|network/i.test(m)) return "Can't reach the server. Check your internet connection.";
   return (e && e.message) || "Something went wrong. Try again.";
@@ -931,7 +931,7 @@ async function submitAuth() {
   const a = S.auth; if (a.busy) return;
   const email = ($("#au-email") || {}).value, pass = ($("#au-pass") || {}).value;
   if (email !== undefined) { a.email = email.trim(); if (!/^\S+@\S+\.\S+$/.test(a.email)) { a.err = "Enter a valid email address."; a.msg = ""; return render(); } }
-  if (pass !== undefined && a.tab !== "signin" && pass.length < 8) { a.err = "Use at least 8 characters for your password."; a.msg = ""; return render(); }
+  if (pass !== undefined && a.tab !== "signin" && pass.length < 10) { a.err = "Use at least 10 characters for your password, with letters and numbers."; a.msg = ""; return render(); }
   if (pass !== undefined && !pass) { a.err = "Enter your password."; a.msg = ""; return render(); }
   a.busy = true; a.err = ""; a.msg = ""; render();
   const auth = Store.sb.auth; let r;
