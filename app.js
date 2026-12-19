@@ -263,8 +263,8 @@ function render() {
   const titles = { home: greeting(), activity: "Activity", budget: "Budget", plan: "Plan", accounts: "Accounts" };
   const sub = { home: new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + (Store.mode === "cloud" && S.syncErr ? `<span class="sync-dot"></span>Not synced yet` : "") };
   const left = S.view ? `<button class="icon-btn" data-act="back" aria-label="Back">${icon("back")}</button>` : "";
-  const right = v === "home" ? `<button class="icon-btn" data-act="settings" aria-label="Settings">${icon("gear")}</button>`
-    : v === "accounts" ? `<button class="icon-btn" data-act="new-acct" aria-label="Add account">${icon("plus")}</button>` : "";
+  const gear = `<button class="icon-btn" data-act="settings" aria-label="Settings and sign out">${icon("gear")}</button>`;
+  const right = (v === "accounts" ? `<button class="icon-btn" data-act="new-acct" aria-label="Add account">${icon("plus")}</button>` : "") + (S.view ? "" : gear);
   const body = { home: viewHome, activity: viewActivity, budget: viewBudget, plan: viewPlan, accounts: viewAccounts }[v]();
   const tab = (k, ic, label) => `<button class="tab ${S.tab === k && !S.view ? "on" : ""}" data-act="tab" data-v="${k}">${icon(ic)}<span>${label}</span></button>`;
   app.innerHTML = `
